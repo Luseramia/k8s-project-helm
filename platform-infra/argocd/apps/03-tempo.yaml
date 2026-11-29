@@ -14,7 +14,7 @@ spec:
   sources:
     - repoURL: https://grafana.github.io/helm-charts
       chart: tempo
-      targetRevision: 1.12.1    # ← pin version
+      targetRevision: 1.24.4    # grafana/tempo chart 1.24.4 -> Tempo 2.9.0
       helm:
         releaseName: tempo
         valueFiles:
