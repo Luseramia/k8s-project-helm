@@ -1,24 +1,33 @@
-# Tempo values - single binary mode + SeaweedFS S3 backend
-# ติดตั้ง: helm install tempo grafana/tempo -n monitoring -f tempo-values.yaml
+# Tempo values - single binary mode
+# ติดตั้งผ่าน ArgoCD app `tempo` (platform-infra/argocd/apps/03-tempo.yaml)
 #
-# *** จุดที่ต้องแก้ ***
-# - tempo.storage.trace.s3.endpoint: URL ของ SeaweedFS S3
-# - persistence.storageClassName
+# 2026-11-29: สลับ backend s3 -> local ชั่วคราว
+#   credential ใน secret `tempo-s3-credentials` ถูก SeaweedFS ปฏิเสธ
+#   (InvalidAccessKeyId: "The access key ID you provided does not exist in our records")
+#   และ bucket `tempo-traces` ยังไม่ยืนยันว่ามี — Tempo จะ start ไม่ขึ้นถ้าใช้ s3
+#   เมื่อ rotate key บน 192.168.1.44 + สร้าง bucket แล้ว ให้เปลี่ยนกลับตามบล็อกที่ comment ไว้
 
 # ─────────────────────────────────────────────────────
 # Tempo config
 # ─────────────────────────────────────────────────────
 tempo:
-  # Storage — เก็บ traces ที่ SeaweedFS S3
+  # Storage — local (PVC) ก่อน
   storage:
     trace:
-      backend: s3
-      s3:
-        bucket: tempo-traces
-        endpoint: seaweedfs-s3.infra.svc.cluster.local:8333    # ← เปลี่ยน (ไม่มี http:// สำหรับ Tempo)
-        insecure: true                          # http
-        forcepathstyle: true                    # สำหรับ SeaweedFS
-        # access key + secret จาก env (ดู extraEnvFrom)
+      backend: local
+      local:
+        path: /var/tempo/traces
+      wal:
+        path: /var/tempo/wal
+
+    # ── ทางเลือก: SeaweedFS S3 (เปิดใช้เมื่อ key ใช้งานได้แล้ว) ──
+    # trace:
+    #   backend: s3
+    #   s3:
+    #     bucket: tempo-traces
+    #     endpoint: seaweedfs-s3.infra.svc.cluster.local:8333    # ไม่มี http:// สำหรับ Tempo
+    #     insecure: true                          # http
+    #     forcepathstyle: true                    # สำหรับ SeaweedFS
 
   # Retention
   retention: 720h    # 30 วัน
@@ -40,7 +49,7 @@ tempo:
     zipkin:
       endpoint: 0.0.0.0:9411
 
-  # Metrics generator — สร้าง RED metrics จาก traces (สำคัญมาก!)
+  # Metrics generator — สร้าง RED metrics จาก traces
   metricsGenerator:
     enabled: true
     remoteWriteUrl: "http://kps-prometheus.monitoring.svc.cluster.local:9090/api/v1/write"
@@ -59,16 +68,11 @@ resources:
   limits:
     memory: 1Gi
 
-# Persistence (สำหรับ WAL + local cache)
+# Persistence (WAL + local blocks)
 persistence:
   enabled: true
-  storageClassName: truenas-nfs-storage    # ← เปลี่ยน
-  size: 10Gi
-
-# ใช้ S3 credentials จาก secret
-extraEnvFrom:
-  - secretRef:
-      name: tempo-s3-credentials
+  storageClassName: truenas-nfs-storage
+  size: 20Gi
 
 # ServiceMonitor สำหรับ Prometheus scrape Tempo
 serviceMonitor:
