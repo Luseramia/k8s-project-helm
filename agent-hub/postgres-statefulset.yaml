@@ -1,0 +1,100 @@
+# OPTIONAL — only for the "database inside this cluster" option.
+# Deliberately NOT in the Argo CD `directory.include` list; add the filename there to enable it.
+# Requires a `agent-hub-postgres` Secret with key `postgres-password` (create out of band).
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-hub-postgres
+  namespace: agent-hub
+  labels:
+    app: agent-hub-postgres
+    app.kubernetes.io/part-of: agent-hub
+spec:
+  type: ClusterIP
+  selector:
+    app: agent-hub-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+      protocol: TCP
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: agent-hub-postgres
+  namespace: agent-hub
+  labels:
+    app: agent-hub-postgres
+    app.kubernetes.io/part-of: agent-hub
+spec:
+  serviceName: agent-hub-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-hub-postgres
+  template:
+    metadata:
+      labels:
+        app: agent-hub-postgres
+        app.kubernetes.io/part-of: agent-hub
+      annotations:
+        consul.hashicorp.com/connect-inject: "false"
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:18-alpine
+          ports:
+            - name: postgres
+              containerPort: 5432
+              protocol: TCP
+          env:
+            - name: POSTGRES_DB
+              value: agent_hub
+            - name: POSTGRES_USER
+              value: agent_hub
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: agent-hub-postgres
+                  key: postgres-password
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "agent_hub", "-d", "agent_hub"]
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "agent_hub", "-d", "agent_hub"]
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1
+              memory: 1Gi
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        storageClassName: truenas-nfs-storage
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
