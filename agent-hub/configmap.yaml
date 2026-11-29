@@ -5,6 +5,8 @@ kind: ConfigMap
 metadata:
   name: agent-hub-config
   namespace: agent-hub
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
   labels:
     app.kubernetes.io/part-of: agent-hub
 data:

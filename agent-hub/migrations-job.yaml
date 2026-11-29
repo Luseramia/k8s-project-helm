@@ -1,7 +1,7 @@
-# Runs `database/dist/cli.js run` before every sync, from the same server image as the deployments.
-# Requires the `agent-hub-secrets` Secret to exist already: the ExternalSecret is created in the
-# same sync, so bootstrap the namespace + secret once before registering the Argo CD application
-# (see README.md, "First deployment").
+# Runs `database/dist/cli.js run` before the workloads, from the same server image as them.
+# Sync wave -1: the namespace, ConfigMap, ExternalSecret and ServiceAccount (wave -2/-3) are
+# applied first. If the secret key is not there yet the kubelet keeps retrying the pod, so the
+# ordering is self-healing.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -11,8 +11,9 @@ metadata:
     app: agent-hub-migrate
     app.kubernetes.io/part-of: agent-hub
   annotations:
-    argocd.argoproj.io/hook: PreSync
-    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: "-1"
+    # The spec (image tag) changes on every deploy; Jobs are immutable, so replace them.
+    argocd.argoproj.io/sync-options: Replace=true
 spec:
   backoffLimit: 2
   ttlSecondsAfterFinished: 3600
