@@ -1,0 +1,35 @@
+# Bootstrap Application. Apply once from outside the application source path.
+# The directory include list deliberately names every runtime manifest, so adding a file here does
+# not silently deploy it (postgres-statefulset.yaml is excluded on purpose).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: agent-hub
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Luseramia/k8s-project-helm.git
+    targetRevision: main
+    path: agent-hub
+    directory:
+      recurse: false
+      include: '{namespace.yaml,secret-store.yaml,external-secret.yaml,configmap.yaml,service-account.yaml,migrations-job.yaml,deployment-api.yaml,deployment-mcp.yaml,deployment-worker.yaml,deployment-web.yaml,service-api.yaml,service-mcp.yaml,service-worker.yaml,service-web.yaml,ingress.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: agent-hub
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true

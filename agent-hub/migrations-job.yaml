@@ -1,0 +1,68 @@
+# Runs `database/dist/cli.js run` before every sync, from the same server image as the deployments.
+# Requires the `agent-hub-secrets` Secret to exist already: the ExternalSecret is created in the
+# same sync, so bootstrap the namespace + secret once before registering the Argo CD application
+# (see README.md, "First deployment").
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agent-hub-migrate
+  namespace: agent-hub
+  labels:
+    app: agent-hub-migrate
+    app.kubernetes.io/part-of: agent-hub
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: agent-hub-migrate
+        app.kubernetes.io/part-of: agent-hub
+      annotations:
+        consul.hashicorp.com/connect-inject: "false"
+    spec:
+      restartPolicy: Never
+      serviceAccountName: agent-hub
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: registry.registry.svc.cluster.local:5000/agent-hub-server:bootstrap
+          imagePullPolicy: IfNotPresent
+          command: ["node", "database/dist/cli.js", "run"]
+          envFrom:
+            - configMapRef:
+                name: agent-hub-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: agent-hub-secrets
+                  key: database-url
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
