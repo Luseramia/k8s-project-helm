@@ -47,7 +47,7 @@ data:
               "type": "loki",
               "uid": "${datasource}"
             },
-            "query": "label_values(job=\"openrouter_usage\", model)",
+            "query": "label_values({job=\"openrouter_usage\", model!~\"e2e_.*\"}, model)",
             "includeAll": true,
             "multi": true,
             "allValue": ".*",
@@ -103,7 +103,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cost_usd [$__range]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cost_usd [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -162,7 +162,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap input_tokens [$__range]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap input_tokens [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -221,7 +221,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap output_tokens [$__range]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap output_tokens [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -280,7 +280,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cached_input_tokens [$__range]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cached_input_tokens [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -339,7 +339,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cache_write_tokens [$__range])) or vector(0)",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cache_write_tokens [$__range])) or vector(0)",
               "queryType": "instant"
             }
           ],
@@ -398,7 +398,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\"} [$__range]))",
+              "expr": "sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -457,7 +457,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cost_usd [$__range])) / sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\"} [$__range]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cost_usd [$__range])) / sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -516,7 +516,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cost_usd [$__range])) / sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | finish_reason=~\"stop|tool_calls\" [$__range]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cost_usd [$__range])) / sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | finish_reason=~\"stop|tool_calls\" [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -575,7 +575,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cached_input_tokens [$__range])) / sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap prompt_tokens [$__range]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cached_input_tokens [$__range])) / sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap prompt_tokens [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -634,7 +634,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap latency_ms [$__range])) / sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\"} [$__range]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap latency_ms [$__range])) / sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -693,7 +693,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\"} [$__range])) - sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | finish_reason=~\"stop|tool_calls\" [$__range]))",
+              "expr": "sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" [$__range])) - sum(count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | finish_reason=~\"stop|tool_calls\" [$__range]))",
               "queryType": "instant"
             }
           ],
@@ -752,7 +752,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "count(count by (provider_slug) (count_over_time({job=\"openrouter_usage\", model=~\"$model\"} [24h])))",
+              "expr": "count(count by (provider_slug) (count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} [24h])))",
               "queryType": "instant"
             }
           ],
@@ -823,7 +823,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum by (model)(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cost_usd [$__interval]))",
+              "expr": "sum by (model)(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cost_usd [$__interval]))",
               "legendFormat": "{{model}}"
             }
           ],
@@ -881,7 +881,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap prompt_tokens [$__interval]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap prompt_tokens [$__interval]))",
               "legendFormat": "prompt"
             },
             {
@@ -890,7 +890,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap input_tokens [$__interval]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap input_tokens [$__interval]))",
               "legendFormat": "input (uncached)"
             },
             {
@@ -899,7 +899,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap output_tokens [$__interval]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap output_tokens [$__interval]))",
               "legendFormat": "output"
             },
             {
@@ -908,7 +908,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cached_input_tokens [$__interval]))",
+              "expr": "sum(sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cached_input_tokens [$__interval]))",
               "legendFormat": "cached input"
             }
           ],
@@ -966,7 +966,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum by (model) (count_over_time({job=\"openrouter_usage\", model=~\"$model\"} [$__interval]))",
+              "expr": "sum by (model) (count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" [$__interval]))",
               "legendFormat": "{{model}}"
             }
           ],
@@ -1024,7 +1024,7 @@ data:
                 "type": "loki",
                 "uid": "${datasource}"
               },
-              "expr": "sum by (provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cost_usd [$__interval]))",
+              "expr": "sum by (provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cost_usd [$__interval]))",
               "legendFormat": "{{provider_slug}}"
             }
           ],
@@ -1095,7 +1095,7 @@ data:
                 "uid": "${datasource}"
               },
               "queryType": "instant",
-              "expr": "sum by (model, provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cost_usd [$__range]))"
+              "expr": "sum by (model, provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cost_usd [$__range]))"
             },
             {
               "refId": "B",
@@ -1104,7 +1104,7 @@ data:
                 "uid": "${datasource}"
               },
               "queryType": "instant",
-              "expr": "sum by (model, provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap prompt_tokens [$__range]))"
+              "expr": "sum by (model, provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap prompt_tokens [$__range]))"
             },
             {
               "refId": "C",
@@ -1113,7 +1113,7 @@ data:
                 "uid": "${datasource}"
               },
               "queryType": "instant",
-              "expr": "sum by (model, provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap output_tokens [$__range]))"
+              "expr": "sum by (model, provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap output_tokens [$__range]))"
             },
             {
               "refId": "D",
@@ -1122,7 +1122,7 @@ data:
                 "uid": "${datasource}"
               },
               "queryType": "instant",
-              "expr": "sum by (model, provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\"} | json | unwrap cached_input_tokens [$__range]))"
+              "expr": "sum by (model, provider_slug) (sum_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" | unwrap cached_input_tokens [$__range]))"
             },
             {
               "refId": "E",
@@ -1131,7 +1131,7 @@ data:
                 "uid": "${datasource}"
               },
               "queryType": "instant",
-              "expr": "sum by (model, provider_slug) (count_over_time({job=\"openrouter_usage\", model=~\"$model\"} [$__range]))"
+              "expr": "sum by (model, provider_slug) (count_over_time({job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json | is_test_trace!=\"true\" [$__range]))"
             }
           ],
           "transformations": [
@@ -1294,7 +1294,7 @@ data:
                 "uid": "${datasource}"
               },
               "queryType": "instant",
-              "expr": "{job=\"openrouter_usage\", model=~\"$model\"} | json"
+              "expr": "{job=\"openrouter_usage\", model=~\"$model\", model!~\"e2e_.*\"} | json"
             }
           ],
           "transformations": [
