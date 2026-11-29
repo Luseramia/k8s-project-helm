@@ -39,7 +39,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: registry.registry.svc.cluster.local:5000/agent-hub-server:bootstrap
+          image: registry.registry.svc.cluster.local:5000/agent-hub-server:5
           imagePullPolicy: IfNotPresent
           command: ["node", "apps/mcp/dist/main.js"]
           ports:
