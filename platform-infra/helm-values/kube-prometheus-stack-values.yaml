@@ -174,22 +174,24 @@ grafana:
   additionalDataSources:
     - name: Loki
       type: loki
+      uid: P8E80F9AEF21F6940   # uid ที่ Grafana สร้างไว้ (provisioning ค้นด้วย uid ก่อน)
       access: proxy
       url: http://loki-gateway.monitoring.svc.cluster.local
       jsonData:
         maxLines: 1000
         derivedFields:
-          - datasourceUid: tempo
+          - datasourceUid: P214B5B846CF3925F
             matcherRegex: "trace_id=(\\w+)"
             name: TraceID
             url: '$${__value.raw}'
     - name: Tempo
       type: tempo
+      uid: P214B5B846CF3925F   # uid ที่ Grafana สร้างไว้
       access: proxy
-      url: http://tempo.monitoring.svc.cluster.local:3100
+      url: http://tempo.monitoring.svc.cluster.local:3200
       jsonData:
         tracesToLogsV2:
-          datasourceUid: loki
+          datasourceUid: P8E80F9AEF21F6940
           spanStartTimeShift: '-1h'
           spanEndTimeShift: '1h'
           tags: ['service.name']
