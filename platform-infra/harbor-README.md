@@ -1,6 +1,6 @@
 # Harbor registry (ArgoCD app)
 
-App ของ Harbor registry ในคลัสเตอร์ `192.168.1.51` — chart `harbor` (helm.goharbor.io) + values จาก repo นี้
+App ของ Harbor registry ในคลัสเตอร์ k8s — chart `harbor` (helm.goharbor.io) + values จาก repo นี้
 รหัส admin จาก Vault ผ่าน External Secrets Operator
 
 | ไฟล์ | หน้าที่ |
@@ -22,17 +22,14 @@ App ของ Harbor registry ในคลัสเตอร์ `192.168.1.51` �
 
 ### 1. DNS
 
-Cloudflare: `harbor.tarchunk.win` → A `192.168.1.101` แบบ **Proxy off (เมฆเทา)** เหมือน `n8n.tarchunk.win`
-
-- เปิด proxy แล้ว push image เกิน ~100 MB จะพัง (limit ของ CF free)
-- DNS-01 ของ cert-manager ต้องการแค่ record มีอยู่ ไม่ต้องให้ host เข้าถึงจากอินเทอร์เน็ต
-- kubelet ทุก node ต้อง resolve ได้: `getent hosts harbor.tarchunk.win` จาก master
+ต้องมี DNS record ของ host ใน `expose.ingress.hosts.core` ชี้เข้า ingress controller และ resolve ได้จากทุก node
+ก่อน sync (ใช้ host เดียวกับ `externalURL`) — รายละเอียดตั้งค่า DNS เป็นเรื่องภายใน infrastructure ไม่เก็บไว้ใน repo
 
 ### 2. Vault (mount + policy + role)
 
 ```bash
-export VAULT_ADDR=http://192.168.1.102:8200
-export VAULT_TOKEN=$(cat ~/.vault-token)   # บน master
+export VAULT_ADDR=<vault endpoint>
+export VAULT_TOKEN=<token ที่เขียน policy/role ได้>
 
 vault secrets enable -path=harbor kv-v2
 vault kv put harbor/admin password='<รหัส admin ที่ต้องการ>'
