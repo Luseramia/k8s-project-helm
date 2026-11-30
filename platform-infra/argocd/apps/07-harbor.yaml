@@ -1,0 +1,79 @@
+# Harbor: registry + scanner + UI (ติดตั้งเคียงข้าง registry:2 เดิมใน ns `registry`)
+#
+# โครง: chart จาก helm.goharbor.io + values/ESO manifests จาก repo นี้
+# registry:2 เดิมไม่มี tracking label ของ app นี้ → ArgoCD ไม่แตะ (ไม่ prune)
+#
+# ก่อน merge: ต้อง bootstrap DNS + Vault ตาม platform-infra/harbor-README.md ไม่งั้น ExternalSecret ไม่ Ready
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: harbor
+  namespace: argocd
+  annotations:
+    # ต่อจาก monitoring (wave 0-4)
+    argocd.argoproj.io/sync-wave: "5"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  sources:
+    - repoURL: https://helm.goharbor.io
+      chart: harbor
+      # chart 1.19.4 = Harbor 2.15.4; image ใน values ถูก pin เป็น v2.16.0
+      targetRevision: 1.19.4
+      helm:
+        releaseName: harbor
+        valueFiles:
+          - $values/platform-infra/helm-values/harbor-values.yaml
+
+    - repoURL: https://github.com/Luseramia/k8s-project-helm.git
+      targetRevision: main
+      ref: values
+
+    # SecretStore + ExternalSecret (รหัส admin จาก Vault)
+    - repoURL: https://github.com/Luseramia/k8s-project-helm.git
+      targetRevision: main
+      path: platform-infra/manifests/harbor
+      directory:
+        recurse: false
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: registry
+
+  # chart นี้ generate ค่าสุ่มทุกครั้งที่ render (randAlphaNum สำหรับ internal secret,
+  # htpasswd ที่ salt ต่างกัน, genCA สำหรับ token CA) และ checksum annotation ของ pod
+  # จะเปลี่ยนตาม. ถ้าไม่ ignore → Application ค้าง OutOfSync และ pod restart ทุก sync.
+  # secret เหล่านี้เป็น credential ภายในคลัสเตอร์ ไม่ได้อยู่ใน git (repo เป็น public)
+  ignoreDifferences:
+    - group: ""
+      kind: Secret
+      jsonPointers:
+        - /data
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/template/metadata/annotations/checksum~1secret
+        - /spec/template/metadata/annotations/checksum~1secret-core
+        - /spec/template/metadata/annotations/checksum~1secret-jobservice
+    - group: apps
+      kind: StatefulSet
+      jsonPointers:
+        - /spec/template/metadata/annotations/checksum~1secret
+        - /spec/template/metadata/annotations/checksum~1secret-core
+        - /spec/template/metadata/annotations/checksum~1secret-jobservice
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m

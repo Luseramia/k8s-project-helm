@@ -1,0 +1,167 @@
+# Harbor values สำหรับ ArgoCD (chart harbor-helm 1.19.4 + image v2.16.0)
+#
+# repo นี้เป็น public → **ไม่มี secret ในไฟล์นี้**
+# - รหัส admin มาจาก Vault ผ่าน ExternalSecret `harbor-admin` (existingSecretAdminPassword)
+# - ค่าที่ chart สุ่มเอง (core secret, CSRF key, registry/jobservice secret, htpasswd, token CA)
+#   ถูกกลบด้วย ignoreDifferences ใน Application ไม่ให้ค้าง OutOfSync
+#   (ถ้าไม่กลบ ArgoCD จะ render ค่าใหม่ทุกครั้ง → pod restart วน)
+
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      secretName: harbor-tls
+  ingress:
+    hosts:
+      core: harbor.tarchunk.win
+    controller: default
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-dns01
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"
+      nginx.ingress.kubernetes.io/proxy-read-timeout: "900"
+      nginx.ingress.kubernetes.io/proxy-send-timeout: "900"
+
+externalURL: https://harbor.tarchunk.win
+
+# รหัส admin มาจาก ExternalSecret `harbor-admin` (Vault: harbor/admin#password)
+existingSecretAdminPassword: harbor-admin
+existingSecretAdminPasswordKey: HARBOR_ADMIN_PASSWORD
+
+persistence:
+  enabled: true
+  resourcePolicy: "keep"
+  persistentVolumeClaim:
+    registry:
+      storageClass: truenas-nfs-storage
+      accessMode: ReadWriteMany
+      size: 50Gi
+    jobservice:
+      jobLog:
+        storageClass: truenas-nfs-storage
+        accessMode: ReadWriteMany
+        size: 5Gi
+    database:
+      storageClass: truenas-nfs-storage
+      accessMode: ReadWriteOnce
+      size: 10Gi
+    redis:
+      storageClass: truenas-nfs-storage
+      accessMode: ReadWriteOnce
+      size: 2Gi
+    trivy:
+      storageClass: truenas-nfs-storage
+      accessMode: ReadWriteOnce
+      size: 10Gi
+
+# image ทั้งชุด pin เป็น 2.16.0 (chart 1.19.4 ยัง pin 2.15.4)
+nginx:
+  image:
+    repository: docker.io/goharbor/nginx-photon
+    tag: v2.16.0
+  replicas: 1
+
+portal:
+  image:
+    repository: docker.io/goharbor/harbor-portal
+    tag: v2.16.0
+  replicas: 1
+
+core:
+  image:
+    repository: docker.io/goharbor/harbor-core
+    tag: v2.16.0
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+jobservice:
+  image:
+    repository: docker.io/goharbor/harbor-jobservice
+    tag: v2.16.0
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+
+registry:
+  registry:
+    image:
+      repository: docker.io/goharbor/registry-photon
+      tag: v2.16.0
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+  controller:
+    image:
+      repository: docker.io/goharbor/harbor-registryctl
+      tag: v2.16.0
+  replicas: 1
+
+trivy:
+  enabled: true
+  image:
+    repository: docker.io/goharbor/trivy-adapter-photon
+    tag: v2.16.0
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 2Gi
+
+exporter:
+  image:
+    repository: docker.io/goharbor/harbor-exporter
+    tag: v2.16.0
+  replicas: 1
+
+database:
+  type: internal
+  internal:
+    image:
+      repository: docker.io/goharbor/harbor-db
+      tag: v2.16.0
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 1Gi
+
+redis:
+  type: internal
+  internal:
+    image:
+      repository: docker.io/goharbor/valkey-photon
+      tag: v2.16.0
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+
+# Prometheus ในคลัสเตอร์ scrape ServiceMonitor เฉพาะ ns monitoring → เปิด metrics ไว้ก่อน
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: false
+
+updateStrategy:
+  type: RollingUpdate
+logLevel: info
