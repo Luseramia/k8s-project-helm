@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-hub-work-worker
+  namespace: agent-hub-work
+  labels:
+    app: agent-hub-work-worker
+    app.kubernetes.io/part-of: agent-hub
+spec:
+  type: ClusterIP
+  selector:
+    app: agent-hub-work-worker
+  ports:
+    - name: http
+      port: 3002
+      targetPort: http
+      protocol: TCP

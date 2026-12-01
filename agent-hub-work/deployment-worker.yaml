@@ -1,0 +1,111 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-hub-work-worker
+  namespace: agent-hub-work
+  labels:
+    app: agent-hub-work-worker
+    app.kubernetes.io/name: agent-hub-work-worker
+    app.kubernetes.io/part-of: agent-hub
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: agent-hub-work-worker
+  template:
+    metadata:
+      labels:
+        app: agent-hub-work-worker
+        app.kubernetes.io/name: agent-hub-work-worker
+        app.kubernetes.io/part-of: agent-hub
+      annotations:
+        consul.hashicorp.com/connect-inject: "false"
+    spec:
+      serviceAccountName: agent-hub
+      automountServiceAccountToken: false
+      dnsPolicy: ClusterFirst
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: registry.registry.svc.cluster.local:5000/agent-hub-server:5
+          imagePullPolicy: IfNotPresent
+          command: ["node", "apps/worker/dist/main.js"]
+          ports:
+            - name: http
+              containerPort: 3002
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: agent-hub-work-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: agent-hub-work-secrets
+                  key: database-url
+            - name: SESSION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: agent-hub-work-secrets
+                  key: session-secret
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: agent-hub-work-secrets
+                  key: oidc-client-secret
+            # git needs a writable HOME for ~/.gitconfig and the mirror workdir.
+            - name: HOME
+              value: /tmp/home
+            - name: GIT_WORKDIR
+              value: /tmp/git
+            - name: GIT_AUTHOR_EMAIL
+              value: agent-hub@tarchunk.win
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 40
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 256Mi

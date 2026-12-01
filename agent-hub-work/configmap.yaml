@@ -1,0 +1,50 @@
+# All non-secret configuration for the Work instance. Secrets come from Vault. Secrets come from Vault via
+# ExternalSecret (external-secret.yaml); nothing in this file is sensitive.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agent-hub-work-config
+  namespace: agent-hub-work
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  labels:
+    app.kubernetes.io/part-of: agent-hub
+data:
+  NODE_ENV: "production"
+  LOG_LEVEL: "info"
+  TZ: "Asia/Bangkok"
+
+  INSTANCE_ID: "work"
+  INSTANCE_MODE: "work"
+
+  PUBLIC_BASE_URL: "https://agent-hub-work.tarchunk.win"
+  API_BASE_URL: "https://api.agent-hub-work.tarchunk.win"
+  MCP_BASE_URL: "http://agent-hub-work-mcp.agent-hub.svc.cluster.local:3001"
+
+  API_PORT: "3000"
+  MCP_PORT: "3001"
+  WORKER_PORT: "3002"
+
+  DATABASE_POOL_MAX: "10"
+
+  AUTH_MODE: "oidc"
+  OIDC_ENABLED: "true"
+  # Values to confirm with the company IdP before the first sync.
+  OIDC_ISSUER_URL: "https://REPLACE-ME.invalid/"
+  OIDC_CLIENT_ID: "agent-hub-work"
+  OIDC_SCOPES: "openid email profile"
+  SESSION_IDLE_TIMEOUT_MINUTES: "60"
+  SESSION_ABSOLUTE_TIMEOUT_HOURS: "12"
+  # ingress-nginx adds one proxy hop in front of the API.
+  TRUST_PROXY: "1"
+
+  # Git mirror is opt-in; enable it only together with GIT_REPOSITORY_URL and the credential
+  # secret in Vault (see external-secret.yaml).
+  GIT_SYNC_ENABLED: "false"
+  GIT_PROVIDER: "github"
+  GIT_BRANCH: "main"
+  GIT_SYNC_INTERVAL_SECONDS: "15"
+  GIT_AUTHOR_NAME: "Agent Hub"
+
+  MCP_ENABLED: "true"
+  SKILL_EXECUTION_ENABLED: "false"

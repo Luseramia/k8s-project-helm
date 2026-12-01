@@ -1,0 +1,69 @@
+# Runs `database/dist/cli.js run` before the workloads, from the same server image as them.
+# Sync wave -1: the namespace, ConfigMap, ExternalSecret and ServiceAccount (wave -2/-3) are
+# applied first. If the secret key is not there yet the kubelet keeps retrying the pod, so the
+# ordering is self-healing.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agent-hub-work-migrate
+  namespace: agent-hub-work
+  labels:
+    app: agent-hub-work-migrate
+    app.kubernetes.io/part-of: agent-hub
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+    # The spec (image tag) changes on every deploy; Jobs are immutable, so replace them.
+    argocd.argoproj.io/sync-options: Replace=true
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: agent-hub-work-migrate
+        app.kubernetes.io/part-of: agent-hub
+      annotations:
+        consul.hashicorp.com/connect-inject: "false"
+    spec:
+      restartPolicy: Never
+      serviceAccountName: default
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: registry.registry.svc.cluster.local:5000/agent-hub-server:5
+          imagePullPolicy: IfNotPresent
+          command: ["node", "database/dist/cli.js", "run"]
+          envFrom:
+            - configMapRef:
+                name: agent-hub-work-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: agent-hub-work-secrets
+                  key: database-url
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
