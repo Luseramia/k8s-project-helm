@@ -29,9 +29,10 @@ data:
 
   AUTH_MODE: "oidc"
   OIDC_ENABLED: "true"
-  # Values to confirm with the company IdP before the first sync.
-  OIDC_ISSUER_URL: "https://REPLACE-ME.invalid/"
-  OIDC_CLIENT_ID: "agent-hub-work"
+  # Auth0 tenant dev-qdodxhskdejl46gt.
+  # Callback URL: https://api.agent-hub-work.tarchunk.win/v1/auth/oidc/callback
+  OIDC_ISSUER_URL: "https://dev-qdodxhskdejl46gt.us.auth0.com/"
+  OIDC_CLIENT_ID: "9qK8ez2HCXkG3KUQf8gtXChtQxWVGb1Z"
   OIDC_SCOPES: "openid email profile"
   SESSION_IDLE_TIMEOUT_MINUTES: "60"
   SESSION_ABSOLUTE_TIMEOUT_HOURS: "12"
