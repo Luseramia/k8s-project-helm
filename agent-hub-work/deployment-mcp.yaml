@@ -27,7 +27,7 @@ spec:
       annotations:
         consul.hashicorp.com/connect-inject: "false"
     spec:
-      serviceAccountName: agent-hub
+      serviceAccountName: agent-hub-work
       automountServiceAccountToken: false
       dnsPolicy: ClusterFirst
       terminationGracePeriodSeconds: 30
