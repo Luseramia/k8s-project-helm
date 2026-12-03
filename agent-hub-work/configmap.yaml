@@ -34,6 +34,8 @@ data:
   OIDC_ISSUER_URL: "https://dev-qdodxhskdejl46gt.us.auth0.com/"
   OIDC_CLIENT_ID: "9qK8ez2HCXkG3KUQf8gtXChtQxWVGb1Z"
   OIDC_SCOPES: "openid email profile"
+  # Ask Auth0/Google which account to use instead of silently reusing the SSO session.
+  OIDC_PROMPT: "select_account"
   SESSION_IDLE_TIMEOUT_MINUTES: "60"
   SESSION_ABSOLUTE_TIMEOUT_HOURS: "12"
   # ingress-nginx adds one proxy hop in front of the API.
