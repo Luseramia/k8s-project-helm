@@ -8,7 +8,7 @@ syncs this directory. Application source: https://github.com/Luseramia/agent-hub
 
 | Workload | Command | Port | Service |
 |---|---|---|---|
-| `agent-hub-api` | `node apps/api/dist/main.js` | 3000 | `agent-hub-api` (ClusterIP, public via `api.agent-hub-work.tarchunk.win`) |
+| `agent-hub-api` | `node apps/api/dist/main.js` | 3000 | `agent-hub-api` (ClusterIP, public via `agent-hub-work-api.tarchunk.win`) |
 | `agent-hub-mcp` | `node apps/mcp/dist/main.js` | 3001 | `agent-hub-mcp` (cluster only) |
 | `agent-hub-worker` | `node apps/worker/dist/main.js` | 3002 | `agent-hub-worker` (cluster only) |
 | `agent-hub-web` | nginx, static dashboard | 8080 | `agent-hub-web` (public via `agent-hub-work.tarchunk.win`) |
@@ -23,7 +23,7 @@ sync, from the same server image.
 - Namespace: `agent-hub`.
 - Probes: API/MCP/worker use `/health/live` and `/health/ready`; web uses `/healthz`.
 - TLS: cert-manager `letsencrypt-dns01` via ingress-nginx (hosts `agent-hub-work.tarchunk.win`,
-  `api.agent-hub-work.tarchunk.win`). DNS must exist in Cloudflare before the certificate can be issued.
+  `agent-hub-work-api.tarchunk.win`). DNS must exist in Cloudflare before the certificate can be issued.
 - The worker runs with a read-only root filesystem; `HOME=/tmp/home` and `GIT_WORKDIR=/tmp/git` are
   backed by an `emptyDir`.
 
@@ -104,7 +104,7 @@ The manifests do **not** pin where PostgreSQL lives; only the `database-url` sec
 ## Before the first sync
 
 1. Register an OIDC client at the company IdP with redirect URI
-   `https://api.agent-hub-work.tarchunk.win/v1/auth/oidc/callback`.
+   `https://agent-hub-work-api.tarchunk.win/v1/auth/oidc/callback`.
 2. Put `oidc_client_secret` into Vault (`vault kv put agent-hub/work ...`) and set
    `OIDC_ISSUER_URL` / `OIDC_CLIENT_ID` in `configmap.yaml`.
 3. The Work instance must never share the Personal database, secrets or Git mirror.

@@ -17,7 +17,7 @@ spec:
     - secretName: agent-hub-work-tls
       hosts:
         - agent-hub-work.tarchunk.win
-        - api.agent-hub-work.tarchunk.win
+        - agent-hub-work-api.tarchunk.win
   rules:
     - host: agent-hub-work.tarchunk.win
       http:
@@ -29,7 +29,7 @@ spec:
                 name: agent-hub-work-web
                 port:
                   name: http
-    - host: api.agent-hub-work.tarchunk.win
+    - host: agent-hub-work-api.tarchunk.win
       http:
         paths:
           - path: /
