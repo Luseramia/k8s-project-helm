@@ -9,7 +9,7 @@ syncs this directory. Application source: https://github.com/Luseramia/agent-hub
 | Workload | Command | Port | Service |
 |---|---|---|---|
 | `agent-hub-api` | `node apps/api/dist/main.js` | 3000 | `agent-hub-api` (ClusterIP, public via `agent-hub-work-api.tarchunk.win`) |
-| `agent-hub-mcp` | `node apps/mcp/dist/main.js` | 3001 | `agent-hub-mcp` (cluster only) |
+| `agent-hub-mcp` | `node apps/mcp/dist/main.js` | 3001 | `agent-hub-work-mcp` (ClusterIP, public via `agent-hub-work-api.tarchunk.win/mcp`, bearer token required) |
 | `agent-hub-worker` | `node apps/worker/dist/main.js` | 3002 | `agent-hub-worker` (cluster only) |
 | `agent-hub-web` | nginx, static dashboard | 8080 | `agent-hub-web` (public via `agent-hub-work.tarchunk.win`) |
 

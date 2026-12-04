@@ -32,6 +32,14 @@ spec:
     - host: agent-hub-work-api.tarchunk.win
       http:
         paths:
+          # MCP (Streamable HTTP, stateless, bearer-token auth) for external agents.
+          - path: /mcp
+            pathType: Exact
+            backend:
+              service:
+                name: agent-hub-work-mcp
+                port:
+                  name: http
           - path: /
             pathType: Prefix
             backend:
