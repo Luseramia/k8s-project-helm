@@ -1,0 +1,33 @@
+# Apply ครั้งเดียวจากนอกโฟลเดอร์ของแอป
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: screen-lineage
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Luseramia/k8s-project-helm.git
+    targetRevision: main
+    path: screen-lineage
+    directory:
+      recurse: false
+      include: '{namespace.yaml,secret-store.yaml,external-secret.yaml,configmap.yaml,deployment.yaml,service.yaml,ingress.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: screen-lineage
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true

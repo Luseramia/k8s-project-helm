@@ -1,0 +1,30 @@
+# เปิดสาธารณะโดยไม่มี login (ผู้ใช้ตัดสิน 16/12/2026) · ใครมีลิงก์ก็อ่านเอกสาร data-lineage ได้
+# ต้องมี DNS screen-lineage.tarchunk.win ใน Cloudflare ก่อน cert-manager จะออกใบรับรองได้
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: screen-lineage
+  namespace: screen-lineage
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/limit-rps: "10"
+    acme.cert-manager.io/http01-ingress-class: "nginx"
+    cert-manager.io/cluster-issuer: "letsencrypt-dns01"
+spec:
+  ingressClassName: nginx
+  tls:
+    - secretName: screen-lineage-tls
+      hosts:
+        - screen-lineage.tarchunk.win
+  rules:
+    - host: screen-lineage.tarchunk.win
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: screen-lineage
+                port:
+                  name: http

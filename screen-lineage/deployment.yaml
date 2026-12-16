@@ -1,0 +1,81 @@
+# Jenkins (Jenkinsfile ใน repo screen-lineage) แทน tag ของ image หลัง build สำเร็จ
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: screen-lineage
+  namespace: screen-lineage
+  labels:
+    app: screen-lineage
+    app.kubernetes.io/name: screen-lineage
+    app.kubernetes.io/part-of: screen-lineage
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: screen-lineage
+  template:
+    metadata:
+      labels:
+        app: screen-lineage
+        app.kubernetes.io/name: screen-lineage
+        app.kubernetes.io/part-of: screen-lineage
+      annotations:
+        consul.hashicorp.com/connect-inject: "false"
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 10
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: registry.registry.svc.cluster.local:5000/screen-lineage:bootstrap
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 7878
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: screen-lineage-config
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: screen-lineage-secrets
+                  key: database-url
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

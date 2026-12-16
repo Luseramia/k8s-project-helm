@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: screen-lineage
+  namespace: screen-lineage
+  labels:
+    app: screen-lineage
+    app.kubernetes.io/part-of: screen-lineage
+spec:
+  type: ClusterIP
+  selector:
+    app: screen-lineage
+  ports:
+    - name: http
+      port: 7878
+      targetPort: http
+      protocol: TCP

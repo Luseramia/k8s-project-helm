@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: screen-lineage-config
+  namespace: screen-lineage
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  labels:
+    app.kubernetes.io/part-of: screen-lineage
+data:
+  TZ: "Asia/Bangkok"
+  BIND_ADDR: "0.0.0.0"
+  PORT: "7878"
+  LINEAGE_TAG: "data-lineage"
+  AGENT_HUB_WEB_URL: "https://agent-hub-work.tarchunk.win"
