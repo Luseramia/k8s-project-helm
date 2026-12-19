@@ -21,6 +21,7 @@ spec:
         consul.hashicorp.com/connect-inject: "false"  # ปิด Consul injection
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/agent-inject-token: "true"
+        vault.hashicorp.com/agent-requests-cpu: "50m"
         vault.hashicorp.com/agent-inject-token-volume: "/vault"
         vault.hashicorp.com/role: "discordbot"
         vault.hashicorp.com/agent-inject-secret-config: "dev-secrets/data/creds"
@@ -76,7 +77,7 @@ spec:
         resources:
           requests:
             memory: "128Mi"
-            cpu: "100m"
+            cpu: "50m"
           limits:
             memory: "256Mi"
             cpu: "200m"

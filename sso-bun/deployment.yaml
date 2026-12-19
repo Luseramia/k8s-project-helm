@@ -22,6 +22,7 @@ spec:
         financial-analysis.tarchunk.win/config-revision: "1"
         vault.hashicorp.com/agent-inject: "true"
         vault.hashicorp.com/agent-inject-token: "true"
+        vault.hashicorp.com/agent-requests-cpu: "50m"
         # vault.hashicorp.com/agent-pre-populate-only: "true" # comment เพื่อเอา sidecar
         vault.hashicorp.com/agent-inject-token-volume: "/vault"
         vault.hashicorp.com/role: "sso-bun"
@@ -46,7 +47,7 @@ spec:
         resources:
           requests:
             memory: "256Mi"
-            cpu: "100m"
+            cpu: "50m"
           limits:
             memory: "1Gi"
             cpu: "200m"
