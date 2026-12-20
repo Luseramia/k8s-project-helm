@@ -29,6 +29,9 @@ spec:
         - name: x-webapp
           image: registry.registry.svc.cluster.local:5000/x-webapp:33
           imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: x-webapp-config
           ports:
             - containerPort: 80
               protocol: TCP

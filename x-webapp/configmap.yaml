@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: x-webapp-config
+  namespace: infra
+data:
+  BUSINESS_API_UPSTREAM: "business-api.bun-sso.svc.cluster.local:3010"
+  IDENTITY_API_UPSTREAM: "identity.bun-sso.svc.cluster.local:3001"

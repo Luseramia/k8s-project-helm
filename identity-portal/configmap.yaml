@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: identity-portal-config
+  namespace: infra
+data:
+  IDENTITY_API_UPSTREAM: "identity.bun-sso.svc.cluster.local:3001"

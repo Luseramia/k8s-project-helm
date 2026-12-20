@@ -29,6 +29,9 @@ spec:
         - name: sso-fe
           image: registry.registry.svc.cluster.local:5000/sso-fe:10
           imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: sso-fe-config
           ports:
             - containerPort: 80
               protocol: TCP

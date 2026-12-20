@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: identity-portal
+  namespace: infra
+  labels:
+    app: identity-portal
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: identity-portal
+  template:
+    metadata:
+      labels:
+        app: identity-portal
+      annotations:
+        consul.hashicorp.com/connect-inject: "false"
+    spec:
+      serviceAccountName: identity-portal
+      dnsPolicy: ClusterFirst
+      containers:
+        - name: identity-portal
+          image: registry.registry.svc.cluster.local:5000/identity-portal:1
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: identity-portal-config
+          ports:
+            - containerPort: 80
+              protocol: TCP
+            - containerPort: 443
+              protocol: TCP
+          volumeMounts:
+            - name: ssl-certs
+              mountPath: /etc/nginx/ssl
+              readOnly: true
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "200m"
+      volumes:
+        - name: ssl-certs
+          secret:
+            secretName: identity-portal-secrets
+            items:
+              - key: privatekey
+                path: private.key
+                mode: 0600
+              - key: certificate
+                path: certificate.crt
+                mode: 0644
+      restartPolicy: Always
