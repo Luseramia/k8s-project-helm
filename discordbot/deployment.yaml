@@ -34,7 +34,7 @@ spec:
       dnsPolicy: ClusterFirst
       containers:
       - name: discord-bot
-        image: registry.registry.svc.cluster.local:5000/discord-bot:145
+        image: registry.registry.svc.cluster.local:5000/discord-bot:146
         imagePullPolicy: Always
         env:
         # จาก Secret
