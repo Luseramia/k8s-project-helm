@@ -74,6 +74,11 @@ spec:
             configMapKeyRef:
               name: discord-bot-config
               key: N8N_JIRA_STATUS_API
+        - name: WORK_ORDER_API_BASE
+          valueFrom:
+            configMapKeyRef:
+              name: discord-bot-config
+              key: WORK_ORDER_API_BASE
         resources:
           requests:
             memory: "128Mi"
