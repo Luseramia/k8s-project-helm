@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: work-order-ingress
+  namespace: work-order
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    acme.cert-manager.io/http01-ingress-class: "nginx"
+    cert-manager.io/cluster-issuer: "letsencrypt-dns01"
+spec:
+  ingressClassName: nginx
+  tls:
+    - secretName: work-order-ingress-tls
+      hosts:
+        - work-order.tarchunk.win
+  rules:
+    - host: work-order.tarchunk.win
+      http:
+        paths:
+          # /api ให้ nginx ใน pod proxy ไป jira-due-backend เอง
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: work-order
+                port:
+                  number: 80

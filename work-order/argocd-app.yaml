@@ -1,0 +1,30 @@
+# ArgoCD Application ของ work-order — apply ครั้งเดียว:
+#   kubectl apply -f work-order/argocd-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: work-order
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/Luseramia/k8s-project-helm.git
+    targetRevision: main
+    path: work-order
+    directory:
+      recurse: false
+      exclude: "argocd-app.yaml" # ไม่ให้ app จัดการไฟล์ตัวเอง
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: work-order
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
