@@ -28,7 +28,7 @@ spec:
       dnsPolicy: ClusterFirst
       containers:
         - name: work-order
-          image: registry.registry.svc.cluster.local:5000/work-order:1
+          image: registry.registry.svc.cluster.local:5000/work-order:2
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
