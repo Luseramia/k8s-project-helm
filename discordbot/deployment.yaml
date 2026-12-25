@@ -89,6 +89,11 @@ spec:
             configMapKeyRef:
               name: discord-bot-config
               key: ASK_API_URL
+        - name: ASK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: discord-bot-secrets
+              key: ASK_API_KEY
         resources:
           requests:
             memory: "128Mi"
