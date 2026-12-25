@@ -10,3 +10,4 @@ data:
   N8N_JIRA_COMMENTS_API: "http://n8n.n8n.svc.cluster.local:443/webhook/jira-comments"
   N8N_JIRA_STATUS_API: "http://n8n.n8n.svc.cluster.local:443/webhook/jira-status"
   WORK_ORDER_API_BASE: "http://jira-due-backend.jira-due.svc.cluster.local:3000"
+  ASK_CHANNEL_IDS: "1586011507161038959"
