@@ -1,0 +1,30 @@
+# Apply once: kubectl apply -f argocd/identity-service-be.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: identity-service-be
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Luseramia/k8s-project-helm.git
+    targetRevision: main
+    path: identity-service-be
+    directory:
+      recurse: false
+      include: '{namespace.yaml,service-account.yaml,configmap.yaml,secret-store.yaml,external-secret.yaml,migrations-job.yaml,deployment.yaml,service.yaml,network-policy.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: bun-sso
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - ApplyOutOfSyncOnly=true
