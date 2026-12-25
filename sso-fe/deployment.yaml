@@ -27,7 +27,7 @@ spec:
       dnsPolicy: ClusterFirst
       containers:
         - name: sso-fe
-          image: registry.registry.svc.cluster.local:5000/sso-fe:10
+          image: registry.registry.svc.cluster.local:5000/sso-fe:11
           imagePullPolicy: Always
           envFrom:
             - configMapRef:
