@@ -1,0 +1,30 @@
+# Apply once: kubectl apply -f argocd/identity-portal.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: identity-portal
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Luseramia/k8s-project-helm.git
+    targetRevision: main
+    path: identity-portal
+    directory:
+      recurse: false
+      include: '{configmap.yaml,service-account.yaml,deployment.yaml,service.yaml,ingress.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: infra
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
+    syncOptions:
+      - ApplyOutOfSyncOnly=true

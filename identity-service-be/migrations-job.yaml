@@ -1,0 +1,52 @@
+# Runs before the Deployment. A failed migration stops the rollout.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: identity-migrate
+  namespace: bun-sso
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+    argocd.argoproj.io/sync-options: Force=true,Replace=true
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: identity-migrate
+      annotations:
+        consul.hashicorp.com/connect-inject: "false"
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: registry.registry.svc.cluster.local:5000/identity-service-be:1
+          command: ["bun", "scripts/migrate-identity.ts"]
+          envFrom:
+            - secretRef:
+                name: identity-migrator
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

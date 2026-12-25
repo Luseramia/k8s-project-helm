@@ -1,0 +1,21 @@
+# Non-secret settings only. Database settings come from Vault (external-secret.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: identity-config
+  namespace: bun-sso
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  IDENTITY_PORT: "3001"
+  SSO_ISSUER: "https://identity.tarchunk.win"
+  SSO_PORTAL_URL: "https://identity.tarchunk.win"
+  SSO_REFRESH_TOKEN_TTL_SECONDS: "604800"
+  CORS_ALLOWED_ORIGINS: "https://identity.tarchunk.win,https://sso.tarchunk.win,https://x.tarchunk.win"
+  TRUST_PROXY_HEADERS: "true"
+  REDIS_HOST: "redis.default.svc.cluster.local"
+  REDIS_PORT: "6379"
+  # Database 0 is used by sso-bun.
+  REDIS_DB: "1"
+  VAULT_ADDR: "http://vault.vault.svc.cluster.local:8200"
+  VAULT_TOKEN_FILE: "/vault/secrets/token"
