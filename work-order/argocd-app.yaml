@@ -16,7 +16,8 @@ spec:
     path: work-order
     directory:
       recurse: false
-      exclude: "argocd-app.yaml" # ไม่ให้ app จัดการไฟล์ตัวเอง
+      # ตั้งใจไม่ใส่ argocd-app.yaml ใน include เพื่อไม่ให้ app จัดการ Application object ของตัวเอง
+      include: "{deployment.yaml,ingress.yaml,service-account.yaml,service.yaml}"
 
   destination:
     server: https://kubernetes.default.svc
