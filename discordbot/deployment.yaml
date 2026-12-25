@@ -79,6 +79,11 @@ spec:
             configMapKeyRef:
               name: discord-bot-config
               key: WORK_ORDER_API_BASE
+        - name: ASK_CHANNEL_IDS
+          valueFrom:
+            configMapKeyRef:
+              name: discord-bot-config
+              key: ASK_CHANNEL_IDS
         resources:
           requests:
             memory: "128Mi"
