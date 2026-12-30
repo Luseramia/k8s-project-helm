@@ -13,13 +13,79 @@ controller:
       cpu: "1"
       memory: "1Gi"
 
+  # Pinned to the versions running on 2.541.3, dependencies included.
+  # Keep installLatestPlugins false, or dependencies float again on restart.
+  installLatestPlugins: false
   installPlugins:
-    - kubernetes:latest
-    - workflow-aggregator:latest
-    - git:latest
-    - configuration-as-code:latest
-    - commons-lang3-api:latest
-    - credentials:latest
+    - antisamy-markup-formatter:173.v680e3a_b_69ff3
+    - apache-httpcomponents-client-4-api:4.5.14-269.vfa_2321039a_83
+    - asm-api:9.11-224.v369c884f7a_a_b_
+    - authentication-tokens:1.144.v5ff4a_5ec5c33
+    - bootstrap5-api:5.3.8-895.v4d0d8e47fea_d
+    - bouncycastle-api:2.30.1.87-312.v7904f076cdfd
+    - branch-api:2.1303.v9f3b_95dc329d
+    - caffeine-api:3.3.1-214.v18eb_56b_34920
+    - cloudbees-folder:6.1107.v31f8955765c8
+    - commons-lang3-api:3.21.0-122.v6a_ea_4fd34049
+    - commons-text-api:1.15.0-218.va_61573470393
+    - configuration-as-code:2158.v19094c26f825
+    - credentials-binding:728.v902a_273b_8947
+    - credentials:1511.v2e3cb_0008ef0
+    - display-url-api:2.226.vff1391f4a_9c4
+    - durable-task:693.v48cb_3a_dd448a_
+    - font-awesome-api:7.2.0-965.ve3840b_696418
+    - git-client:6.7.3
+    - git:5.11.1
+    - gson-api:2.15.0-212.v085f60a_8093b_
+    - instance-identity:203.v15e81a_1b_7a_38
+    - ionicons-api:113.ve4e1b_0b_09616
+    - jackson-annotations2-api:2.23-28.v3db_d0f5f2387
+    - jackson2-api:2.22.4-449.v4ee9f4ec4123
+    - jakarta-activation-api:2.1.4-1
+    - jakarta-mail-api:2.1.5-1
+    - jakarta-xml-bind-api:4.0.9-19.v2b_a_5b_44d9a_1c
+    - javax-activation-api:1.2.0-8
+    - jaxb:2.3.9-143.v5979df3304e6
+    - joda-time-api:2.15.2-217.veb_c26565f52f
+    - json-api:20261213-235.v45ea_a_9ef118b_
+    - kubernetes-client-api:7.3.1-256.v788a_0b_787114
+    - kubernetes-credentials:207.v492f58828b_ed
+    - kubernetes:4568.v451eb_61b_83ea_
+    - mailer:534.v1b_36f5864073
+    - metrics:4.2.37-494.v06f9a_939d33a_
+    - mina-sshd-api-common:2.20.1-199.v8ce76b_c93542
+    - mina-sshd-api-core:2.20.1-199.v8ce76b_c93542
+    - nimbus-jose-jwt-api:10.11-15.v24b_c5b_fddeb_d
+    - okhttp-api:5.5.0-242.v1482d48d3ea_3
+    - pipeline-build-step:609.v509153b_3e9ed
+    - pipeline-groovy-lib:798.v5cc688825312
+    - pipeline-input-step:569.v0f8e151653c2
+    - pipeline-milestone-step:152.v6e22b_8cfc66c
+    - pipeline-model-api:2.2296.vdf475b_647b_d8
+    - pipeline-model-definition:2.2296.vdf475b_647b_d8
+    - pipeline-model-extensions:2.2296.vdf475b_647b_d8
+    - pipeline-stage-step:345.va_96187909426
+    - pipeline-stage-tags-metadata:2.2296.vdf475b_647b_d8
+    - plain-credentials:199.v9f8e1f741799
+    - plugin-util-api:6.1192.v30fe6e2837ff
+    - prism-api:1.30.0-717.vb_f8360844b_53
+    - scm-api:732.v830c71a_cfed3
+    - script-security:1436.1438.v3dc5ef7d16f2
+    - snakeyaml-api:2.7-152.vc672728cf536
+    - ssh-credentials:372.va_250881b_08cd
+    - structs:362.va_b_695ef4fdf9
+    - variant:70.va_d9f17f859e0
+    - woodstox-core-api:7.3.0-16.v017f30ed004c
+    - workflow-aggregator:608.v67378e9d3db_1
+    - workflow-api:1429.v7a_1b_efb_a_f7c5
+    - workflow-basic-steps:1098.v808b_fd7f8cf4
+    - workflow-cps:4400.v300cf4f6cef5
+    - workflow-durable-task-step:1479.v56e587f413a_7
+    - workflow-job:1571.vb_423c255d6d9
+    - workflow-multibranch:841.vec5b_9e1806ec
+    - workflow-scm-step:487.v41313a_96b_65d
+    - workflow-step-api:741.v5263d8b_93a_2b_
+    - workflow-support:1015.v785e5a_b_b_8b_22
 
   # Clear leftover plugins: after a node reboot init re-runs in the same pod,
   # and the chart's `yes n | cp -i` exits 1 when the files already exist.
