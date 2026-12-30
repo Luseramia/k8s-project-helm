@@ -21,6 +21,22 @@ controller:
     - commons-lang3-api:latest
     - credentials:latest
 
+  # Clear leftover plugins: after a node reboot init re-runs in the same pod,
+  # and the chart's `yes n | cp -i` exits 1 when the files already exist.
+  customInitContainers:
+    - name: clean-plugin-dir
+      image: docker.io/jenkins/jenkins:2.541.3-jdk21
+      imagePullPolicy: IfNotPresent
+      command: ["sh", "-c", "find /var/jenkins_plugins -mindepth 1 -delete"]
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+      volumeMounts:
+        - name: plugin-dir
+          mountPath: /var/jenkins_plugins
+
 persistence:
   enabled: true
   existingClaim: jenkins
