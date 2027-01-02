@@ -1,0 +1,40 @@
+# แทนค่า __...__ ก่อน apply
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: artex
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/BaaRai/ARTEX.git
+      targetRevision: 13afe834033e8f46014b60936cf97fd27581476d
+      path: deploy/helm/artex
+      helm:
+        releaseName: artex
+        valueFiles:
+          - $values/artex/values.yaml
+        valuesObject:
+          runner:
+            nodeSelector:
+              kubernetes.io/hostname: __NODE__
+          networkPolicy:
+            apiServerCIDRs:
+              - __KUBERNETES_SERVICE_IP__/32
+              - __API_SERVER_IP__/32
+    - repoURL: https://github.com/Luseramia/k8s-project-helm.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/Luseramia/k8s-project-helm.git
+      targetRevision: main
+      path: artex
+      directory:
+        recurse: false
+        include: '{secret-store.yaml,external-secret.yaml}'
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: artex
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true

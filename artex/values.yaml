@@ -1,0 +1,35 @@
+images:
+  tag: "0.7.3"
+  artex:
+    digest: sha256:a9a5ea8c11bc9c6aa82304a7c73915e1f1a1a0934ac78d1eae748e8ac181351a
+  runner:
+    digest: sha256:58af024ea41e2f16ad094bd5abd747d8e3c2a71b8de1cb9083b4bf957b3220d6
+  worker:
+    digest: sha256:539e1618d3013fa49a4135ea5a70151ea187363def6b8d8958adcd2c368ecdb8
+  egressProxy:
+    digest: sha256:fa55a839cb76a41e389c760224f28a7256f9e5fec97a50250c538c76c2f80e53
+
+existingSecret: artex-secrets
+
+sandbox:
+  landlock: required
+  clusterCIDRs:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+
+persistence:
+  data:
+    storageClass: local-path
+  keys:
+    storageClass: local-path
+  sandbox:
+    storageClass: local-path
+    accessMode: ReadWriteOnce
+
+postgres:
+  storage:
+    storageClass: local-path
+
+ingress:
+  enabled: false
