@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: side-order
+  labels:
+    name: side-order
+    consul.hashicorp.com/connect-inject: "false"
