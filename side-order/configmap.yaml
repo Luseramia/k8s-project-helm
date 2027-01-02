@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: side-order-config
+  namespace: side-order
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  TZ: "Asia/Bangkok"
+  PORT: "3000"
+  STATIC_DIR: "/app/dist"
+  RUST_LOG: "side_order=info,tower_http=info"
+  N8N_TIMEOUT_SECS: "30"
